@@ -204,16 +204,18 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 
 # Screenshots
 ### All records page
-![[Pasted image 20230322094509.png]]
+![Pasted image 20230322094509](https://user-images.githubusercontent.com/5236397/226875484-e86d7a4b-6bdc-4efc-b3ca-5f697ff87ac0.png)
 
 ### Record edit form
-![[Pasted image 20230322094928.png]]
-![[Pasted image 20230322094615.png]]
-![[Pasted image 20230322094642.png]]
-![[Pasted image 20230322094706.png]]![[Pasted image 20230322094730.png]]
+![Pasted image 20230322094928](https://user-images.githubusercontent.com/5236397/226876006-1f2a50c6-b9fd-4511-8aae-3c8c426034b7.png)
+![Pasted image 20230322094615](https://user-images.githubusercontent.com/5236397/226876067-a8a4f614-0ad4-4d9f-827a-0425d3c3614f.png)
+![Pasted image 20230322094642](https://user-images.githubusercontent.com/5236397/226876105-b6e40665-6812-4683-a994-6b816d5dc91a.png)
+![Pasted image 20230322094706](https://user-images.githubusercontent.com/5236397/226876160-9a9aa6e7-081e-4044-953a-fd9d7b5f9db2.png)
+![Pasted image 20230322094730](https://user-images.githubusercontent.com/5236397/226876216-04d68202-7f8c-4639-b4a2-4da8ce8f548a.png)
 
 ### Instrument list
-![[Pasted image 20230322095133.png]]
+![Pasted image 20230322095133](https://user-images.githubusercontent.com/5236397/226876513-38a80762-8a53-42f9-a4e7-dc2fb9d483d8.png)
 
 ### Edit instrument form
-![[Pasted image 20230322095230.png]]
+![Pasted image 20230322095230](https://user-images.githubusercontent.com/5236397/226876617-21e9bf25-34f3-4ac9-a134-198d6bc284d4.png)
+
