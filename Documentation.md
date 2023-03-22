@@ -95,9 +95,9 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 - It's also possible to reindex all records from the database.
 
 ### Database diagram
-#### Record management
 ![](./cosmin_database_schema.png)
 
+#### Record management
 - `records`
   - Systematic reviews
 - `instruments`
@@ -117,13 +117,14 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
   - Visitors can store searches
 
 #### Rails
+- `ar_internal_metadata` 
 - `users`
 - `schema_migrations` 
 
 ## SOLR index
 For the config see `solr_config.xml` and `schema.xml` in [the source](https://github.com/peer35/cosmin/tree/master/solr/conf)
 
-The solr records are basically the same as the systematic review records. All associated instrument names are added in a multivalued string field `instrument_sm`. The instrument presentation information (the urls) are added in an unindexed field `instrument_sfm`.
+The solr records are basically the same as the systematic review records. All associated instrument names are added in a multivalued string field `instrument_sm`. The instrument presentation information (the urls) are added in an unindexed field `instrument_sfm`
 
 ## Functional flow
 ### Add systematic review records
@@ -165,14 +166,15 @@ The solr records are basically the same as the systematic review records. All as
 
 # Screenshots
 ### All records page
-![Pasted image 20230322094509](https://user-images.githubusercontent.com/5236397/226875484-e86d7a4b-6bdc-4efc-b3ca-5f697ff87ac0.png)
+![](./all_records_obfuscated.png)
 
 ### Record edit form
 ![Pasted image 20230322094928](https://user-images.githubusercontent.com/5236397/226876006-1f2a50c6-b9fd-4511-8aae-3c8c426034b7.png)
 ![Pasted image 20230322094615](https://user-images.githubusercontent.com/5236397/226876067-a8a4f614-0ad4-4d9f-827a-0425d3c3614f.png)
 ![Pasted image 20230322094642](https://user-images.githubusercontent.com/5236397/226876105-b6e40665-6812-4683-a994-6b816d5dc91a.png)
 ![Pasted image 20230322094706](https://user-images.githubusercontent.com/5236397/226876160-9a9aa6e7-081e-4044-953a-fd9d7b5f9db2.png)
-![Pasted image 20230322094730](https://user-images.githubusercontent.com/5236397/226876216-04d68202-7f8c-4639-b4a2-4da8ce8f548a.png)
+![](./record_edit_bottom_obfuscated.png)
+
 #### Add instrument
 ![image](https://user-images.githubusercontent.com/5236397/226877057-74b00e6e-5985-4982-83cf-4f5d9f833693.png)
 
