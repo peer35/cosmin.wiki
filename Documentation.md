@@ -74,7 +74,7 @@ services:
       - /docker/cosmin/db:/var/lib/postgresql/data
 ```
 
-## Basic structure
+## Structure
 ### Front-end
 #### Blacklight
 - Base is the open source app "blacklight", https://github.com/projectblacklight/blacklight. This basically is a user-friendly faceted search on a [SOLR index](#solr-index). Note we are still running on Blacklight version 6.
@@ -121,7 +121,7 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 - `users`
 - `schema_migrations` 
 
-## SOLR index
+### SOLR index
 For the config see `solr_config.xml` and `schema.xml` in [the source](https://github.com/peer35/cosmin/tree/master/solr/conf)
 
 The solr records are basically the same as the systematic review records. All associated instrument names are added in a multivalued string field `instrument_sm`. The instrument presentation information (the urls) are added in an unindexed field `instrument_sfm`
