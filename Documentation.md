@@ -185,6 +185,7 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 	- "Published", searchable in the front-end (=indexed in SOLR)
 - Click Edit to update the record.
 - Add categories and instruments to the review record on the [[Documentation#Record edit form]]
+        - Add instruments by typing and selecting from the type-ahead list. [[Documentation#Add instrument]]
 	- If an instrument is new add it first, then connect it to the record.
 	- Set the record to status "in review" to indicate it is being worked on.
 - Once a record is done set the status to "published", this will trigger a SOLR update, after some time the systematic review will be searchable on the front-end. 
@@ -212,6 +213,8 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 ![Pasted image 20230322094642](https://user-images.githubusercontent.com/5236397/226876105-b6e40665-6812-4683-a994-6b816d5dc91a.png)
 ![Pasted image 20230322094706](https://user-images.githubusercontent.com/5236397/226876160-9a9aa6e7-081e-4044-953a-fd9d7b5f9db2.png)
 ![Pasted image 20230322094730](https://user-images.githubusercontent.com/5236397/226876216-04d68202-7f8c-4639-b4a2-4da8ce8f548a.png)
+#### Add instrument
+![image](https://user-images.githubusercontent.com/5236397/226877057-74b00e6e-5985-4982-83cf-4f5d9f833693.png)
 
 ### Instrument list
 ![Pasted image 20230322095133](https://user-images.githubusercontent.com/5236397/226876513-38a80762-8a53-42f9-a4e7-dc2fb9d483d8.png)
