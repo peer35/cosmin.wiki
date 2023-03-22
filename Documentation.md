@@ -1,8 +1,9 @@
 ## Infrastructure
-The website runs in Docker on a virtual server on the VU campus running Ubuntu 20. The application runs using 3 docker containers:
+The website runs in Docker on a virtual server on the VU campus running Ubuntu. The application runs using 3 docker containers:
 - `cosmin-db` a PostgreSQL 14 database, https://hub.docker.com/_/postgres. This contains the tables used by Blacklight and the ActiveRecord store for the admin pages.
 - `solr` a SOLR 8 instance, https://hub.docker.com/_/solr. Note: to keep memory usage down this also runs the cores of 2 other Blacklight sites running on the same server.
 - `cosmin-app` runs the Ruby on  Rails app. Built from https://github.com/peer35/cosmin/
+- `cosmin-app` is exposed by proxying via nginx
 
 Relevant docker-compose:
 ```yaml
@@ -30,7 +31,6 @@ services:
          precreate-core ${SOLR_CORE_SEARCHBLOCKS} /opt/solr/server/solr/configsets/${SOLR_CORE_SEARCHBLOCKS};  
          precreate-core ${SOLR_CORE_COSMIN} /opt/solr/server/solr/configsets/${SOLR_CORE_COSMIN};  
          exec solr -f"  
-
 
   cosmin-app:  
     container_name: cosmin-app  
@@ -74,78 +74,10 @@ services:
       - /docker/cosmin/db:/var/lib/postgresql/data
 ```
 
-NGINX config:
-```nginx
-server {
-        server_name database.cosmin.nl;
-
-    # Allow access to the ACME Challenge for Let's Encrypt
-    location ^~ /.well-known/acme-challenge {
-      allow all;
-      alias /var/www/acme;
-    }
-
-    location / {
-        #irritating indexers
-        deny 54.36.148.0/24;
-        deny 54.36.149.0/24;
-
-        proxy_connect_timeout 1800;
-        proxy_read_timeout 1800;
-        proxy_send_timeout 1800;
-        send_timeout 1800;
-        proxy_intercept_errors off;
-        proxy_http_version 1.1;
-        proxy_set_header        Host            $host;
-        proxy_set_header        X-Real-IP            $remote_addr;
-        proxy_set_header        X-Forwarded-For            $proxy_add_x_forwarded_for;
-        proxy_set_header        X-Forwarded-Proto            $scheme;
-        proxy_pass http://localhost:3013;
-
-    }
-        # redirect server error pages to the static page /50x.html
-        error_page   500 502 503 504  /50x.html;
-        location = /50x.html {
-            root   html;
-        }
-
-        access_log /var/log/nginx/access_cosmin.log;
-        error_log /var/log/nginx/error_cosmin.log;
-
-
-    listen 443 ssl; # managed by Certbot
-    ssl_certificate /etc/letsencrypt/live/database.cosmin.nl/fullchain.pem; # managed by Certbot
-    ssl_certificate_key /etc/letsencrypt/live/database.cosmin.nl/privkey.pem; # managed by Certbot
-    include /etc/letsencrypt/options-ssl-nginx.conf; # managed by Certbot
-    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem; # managed by Certbot
-
-
-    if ($scheme != "https") {
-        return 301 https://$host$request_uri;
-    } # managed by Certbot
-
-
-}
-
-server {
-    if ($host = database.cosmin.nl) {
-        return 301 https://$host$request_uri;
-    } # managed by Certbot
-
-
-        listen 80;
-        server_name database.cosmin.nl;
-        listen [::]:80;
-    return 404; # managed by Certbot
-
-
-}
-```
 ## Basic structure
 ### Front-end
 #### Blacklight
 - Base is the open source app "blacklight", https://github.com/projectblacklight/blacklight. This basically is a user-friendly faceted search on a SOLR index. Note we are still running on Blacklight version 6.
--
 - SOLR. The schema.xml and solconfig.xml can be found here:
 https://github.com/peer35/cosmin/tree/master/solr/conf
 
@@ -153,20 +85,39 @@ https://github.com/peer35/cosmin/tree/master/solr/conf
 https://github.com/peer35/cosmin/blob/master/app/controllers/catalog_controller.rb
 
 ### Back-end
-- Custom rails active records application. 
+- Custom rails active records application for record management.
 We have 2 types of records:
 - `record` and `instrument` 
 The 2 have a `has_and_belongs_to_many` relation defined in
 https://github.com/peer35/cosmin/blob/master/app/models/record.rb 
 and 
-
 https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 
 - All records are stored in the postgres database. On create/update/delete of an instrument or record a job to update the SOLR index is queued. 
 - It's also possible to reindex all records from the database.
 
-### Database
+### Database diagram
+#### Record management
+![](./cosmin_database_schema.png)
 
+- `categories`
+
+- `records`
+- `instruments`
+- `instruments_records`
+- `versions`
+  - Rails [paper trail](https://github.com/paper-trail-gem/paper_trail)
+- `delayed_jobs`
+
+#### Blacklight
+- `bookmarks`
+  - Visitors can store bookmarks
+- `searches`
+  - Visitors can store searches
+
+#### Rails
+- `users`
+- `schema_migrations` 
 
 ## SOLR index
 
@@ -174,32 +125,37 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 ### Add systematic review records
 - Gather systematic reviews in Endnote
 - Export the references from Endnote as a RIS file.
-- Upload the RIS file in the COSMIN database using the "Upload new" form on the [[Documentation#All records page]]
+- Upload the RIS file in the COSMIN database using the "Upload new" form on the [all records page](#all-records-page)
 	- A basic check on DOI and Titles is done to avoid duplicates.
 	- New records will be added with status "new". 
 
 ### Update systematic review records
-- Filter the records on status on the [[Documentation#All records page]]
+- Filter the records on status on the [All records page](#all-records-page)
 	- "New" means added from a RIS file.
 	- "In review", updated but not yet indexed for the front-end
 	- "Published", searchable in the front-end (=indexed in SOLR)
 - Click Edit to update the record.
-- Add categories and instruments to the review record on the [[Documentation#Record edit form]]
-        - Add instruments by typing and selecting from the type-ahead list. [[Documentation#Add instrument]]
-	- If an instrument is new add it first, then connect it to the record.
+- Add categories and instruments to the review record on the [Record edit form](#record-edit-form)
+        - Add instruments by typing and selecting from the type-ahead list. [Add instrument](#add-instrument)
+	- If an instrument is new add it first [see below](#create-and-update-instruments), then connect it to the record.
 	- Set the record to status "in review" to indicate it is being worked on.
 - Once a record is done set the status to "published", this will trigger a SOLR update, after some time the systematic review will be searchable on the front-end. 
 
-- All updates to records are also stored as a "version" making it possible to revert to a previous version by clicking on the link on the [[Documentation#Record edit form]].
+- All updates to records are also stored as a "version" making it possible to revert to a previous version by clicking on the link on bottom of the [Record edit form](#record-edit-form).
+
+### Delete a systematic review record
+- Filter the records on status on the [All records page](#all-records-page)
+- On the record row click "delete", the system will ask for confirmation
+  - If the record was published it will be deleted from the SOLR index.
 
 ### Create and update instruments
-- Go to the [[Documentation#Instrument list]]
+- Go to the [Instrument list](#instrument-list)
 - Click "new instrument" to create a new instrument record, or find an existing instrument in the list and click "Edit"
-- Make changes on the [[Documentation#Edit instrument form]]
+- Make changes on the [Edit instrument form](#edit-instrument-form)
 	- On update of an instrument an update to all connected "systematic review records" (if any) in the SOLR index is queued. The connected records are shown at the bottom of the form.
 
 ### Delete instruments
-- Go to the [[Documentation#Instrument list]]
+- Go to the [Instrument list](#instrument-list)
 - Click "delete" on the instrument row to delete
 	- The "delete" link will only be shown for instruments not connected to a systematic review record.
 
