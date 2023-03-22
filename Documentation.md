@@ -77,9 +77,7 @@ services:
 ## Basic structure
 ### Front-end
 #### Blacklight
-- Base is the open source app "blacklight", https://github.com/projectblacklight/blacklight. This basically is a user-friendly faceted search on a SOLR index. Note we are still running on Blacklight version 6.
-- SOLR. The schema.xml and solconfig.xml can be found here:
-https://github.com/peer35/cosmin/tree/master/solr/conf
+- Base is the open source app "blacklight", https://github.com/projectblacklight/blacklight. This basically is a user-friendly faceted search on a [SOLR index](#solr-index). Note we are still running on Blacklight version 6.
 
 - The basic mapping between the SOLR index and the Search interface can be found in:
 https://github.com/peer35/cosmin/blob/master/app/controllers/catalog_controller.rb
@@ -100,14 +98,17 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 #### Record management
 ![](./cosmin_database_schema.png)
 
-- `categories`
-
 - `records`
+  - Systematic reviews
 - `instruments`
+  - Instrumnets
 - `instruments_records`
+  - Relation table
+
 - `versions`
-  - Rails [paper trail](https://github.com/paper-trail-gem/paper_trail)
+  - `records` versioning using the  [paper trail](https://github.com/paper-trail-gem/paper_trail) gem
 - `delayed_jobs`
+  - Used for queuing SOLR index updates in the background
 
 #### Blacklight
 - `bookmarks`
@@ -120,6 +121,9 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 - `schema_migrations` 
 
 ## SOLR index
+For the config see `solr_config.xml` and `schema.xml` in [the source](https://github.com/peer35/cosmin/tree/master/solr/conf)
+
+The solr records are basically the same as the systematic review records. All associated instrument names are added in a multivalued string field `instrument_sm`. The instrument presentation information (the urls) are added in an unindexed field `instrument_sfm`.
 
 ## Functional flow
 ### Add systematic review records
