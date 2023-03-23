@@ -103,10 +103,15 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 ##### Record management
 - `records`
   - References to the systematic reviews and Cosmin categorization.
+  - Created and Updated time stamps
+  - Cosmin user comitted the last update.
 - `instruments`
   - The outcome  measurement instruments
+  - Created and Updated time stamps
 - `instruments_records`
   - Relation table
+- `categories` 
+  - Cosmin category names and abbreviations, used to build the [record edit form](#record-edit-form)
 
 - `versions`
   - `records` versioning using the  [paper trail](https://github.com/paper-trail-gem/paper_trail) gem
@@ -127,7 +132,55 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 ### SOLR index
 For the config see `solr_config.xml` and `schema.xml` in [the source](https://github.com/peer35/cosmin/tree/master/solr/conf)
 
-The solr records are basically the same as the systematic review records. All associated instrument names are added in a multivalued string field `instrument_sm`. The instrument presentation information (the urls) are added in an unindexed field `instrument_sfm`
+The solr records are basically the same as the systematic review records. All associated instrument names are added in a multivalued string field `instrument_sm`. The instrument presentation information (the urls) are added in an unindexed field `instrument_sfm`. See this code snippet from [`models/record.rb`](https://github.com/peer35/cosmin/blob/master/app/models/record.rb):
+```Ruby
+...
+
+    instrument_list = []
+    instrument_presentation_list = []
+    record.instruments.order(name: :asc).each do |instrument|
+      instrument_list.append(instrument.name.strip)
+      instrument_presentation_list.append(instrument.to_json)
+    end
+
+    logger.info 'add to solr index ' + record.id.to_s
+
+    @@solr.add :id => record.id,
+               :endnum_i => record.endnum,
+               :abstract_s => record.abstract,
+               :accnum_s => record.accnum,
+               :age_sm => record.age.sort!,
+               :author_sm => record.author,
+               :bpv_sm => record.bpv.sort!,
+               :cu_b => record.cu,
+               :disease_sm => record.disease.sort!,
+               :doi_s => record.doi,
+               :url_sm => record.url,
+               :fs_sm => record.fs.sort!,
+               :ghp_sm => record.ghp.sort!,
+               :instrument_sm => instrument_list.sort_by { |k| k },
+               :instrumentpresentation_sfm => instrument_presentation_list, # stored, not indexed
+               :issn_s => record.issn,
+               :issue_s => record.issue,
+               :journal_s => record.journal,
+               :oc_sm => record.oc,
+               :oql_sm => record.oql.sort!,
+               :pnp_sm => record.pnp.sort!,
+               :pubyear_s => record.pubyear,
+               :pub_date => record.pubyear,
+               :ss_sm => record.ss.sort!,
+               :startpage_s => record.startpage,
+               :title_s => record.title,
+               :tmi_sm => record.tmi.sort!,
+               :author_sort => first_author,
+               :weight_f => 100
+    @@solr.commit
+
+...
+```
+
+
+
 
 ## Functional flow
 ### Add systematic review records
