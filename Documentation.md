@@ -2,7 +2,7 @@
 The website runs in Docker on a virtual server on the VU campus running Ubuntu. The application runs using 3 docker containers:
 - `cosmin-db` a PostgreSQL 14 database, https://hub.docker.com/_/postgres. This contains the tables used by Blacklight and the ActiveRecord store for the admin pages.
 - `solr` a SOLR 8 instance, https://hub.docker.com/_/solr. Note: to keep memory usage down this also runs the cores of 2 other Blacklight sites running on the same server.
-- `cosmin-app` runs the Ruby on  Rails app. Built from https://github.com/peer35/cosmin/
+- `cosmin-app` runs the Ruby on  Rails app. Built from https://github.com/peer35/cosmin/. [Dockerfile](https://github.com/peer35/cosmin/blob/master/Dockerfile)
 - `cosmin-app` is exposed by proxying via nginx
 
 Relevant docker-compose:
@@ -85,7 +85,8 @@ https://github.com/peer35/cosmin/blob/master/app/controllers/catalog_controller.
 ### Back-end
 - Custom rails active records application for record management.
 We have 2 types of records:
-- `record` and `instrument` 
+  - `record` the references to the systematic reviews and Cosmin categorizations.
+  - `instrument` the names of outcome measurement instruments and urls to external databases.
 The 2 have a `has_and_belongs_to_many` relation defined in
 https://github.com/peer35/cosmin/blob/master/app/models/record.rb 
 and 
@@ -97,11 +98,13 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 ### Database diagram
 ![](./cosmin_database_schema.png)
 
-#### Record management
+#### Tables
+
+##### Record management
 - `records`
-  - Systematic reviews
+  - References to the systematic reviews and Cosmin categorization.
 - `instruments`
-  - Instrumnets
+  - The outcome  measurement instruments
 - `instruments_records`
   - Relation table
 
@@ -110,13 +113,13 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 - `delayed_jobs`
   - Used for queuing SOLR index updates in the background
 
-#### Blacklight
+##### Blacklight
 - `bookmarks`
   - Visitors can store bookmarks
 - `searches`
   - Visitors can store searches
 
-#### Rails
+##### Rails
 - `ar_internal_metadata` 
 - `users`
 - `schema_migrations` 
@@ -144,7 +147,7 @@ The solr records are basically the same as the systematic review records. All as
         - Add instruments by typing and selecting from the type-ahead list. [Add instrument](#add-instrument)
 	- If an instrument is new add it first [see below](#create-and-update-instruments), then connect it to the record.
 	- Set the record to status "in review" to indicate it is being worked on.
-- Once a record is done set the status to "published", this will trigger a SOLR update, after some time the systematic review will be searchable on the front-end. 
+  - Once a record is done set the status to "published", this will trigger a SOLR update, after some time the systematic review will be searchable on the front-end. 
 
 - All updates to records are also stored as a "version" making it possible to revert to a previous version by clicking on the link on bottom of the [Record edit form](#record-edit-form).
 
@@ -153,11 +156,13 @@ The solr records are basically the same as the systematic review records. All as
 - On the record row click "delete", the system will ask for confirmation
   - If the record was published it will be deleted from the SOLR index.
 
+Note it is also possible to remove a record from the front-end by changing the status from 'Published' to 'In review`.
+
 ### Create and update instruments
 - Go to the [Instrument list](#instrument-list)
 - Click "new instrument" to create a new instrument record, or find an existing instrument in the list and click "Edit"
 - Make changes on the [Edit instrument form](#edit-instrument-form)
-	- On update of an instrument an update to all connected "systematic review records" (if any) in the SOLR index is queued. The connected records are shown at the bottom of the form.
+	- On update of an instrument updates to all connected "systematic review records" (if any) in the SOLR index are queued. The connected records are shown at the bottom of the [Edit instrument form](#edit-instrument-form).
 
 ### Delete instruments
 - Go to the [Instrument list](#instrument-list)
@@ -169,7 +174,7 @@ The solr records are basically the same as the systematic review records. All as
 ![](./all_records_obfuscated.png)
 
 ### Record edit form
-![Pasted image 20230322094928](https://user-images.githubusercontent.com/5236397/226876006-1f2a50c6-b9fd-4511-8aae-3c8c426034b7.png)
+![](./record_edit_top_obfuscated.png)
 ![Pasted image 20230322094615](https://user-images.githubusercontent.com/5236397/226876067-a8a4f614-0ad4-4d9f-827a-0425d3c3614f.png)
 ![Pasted image 20230322094642](https://user-images.githubusercontent.com/5236397/226876105-b6e40665-6812-4683-a994-6b816d5dc91a.png)
 ![Pasted image 20230322094706](https://user-images.githubusercontent.com/5236397/226876160-9a9aa6e7-081e-4044-953a-fd9d7b5f9db2.png)
