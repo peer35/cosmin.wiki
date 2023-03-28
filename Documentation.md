@@ -11,7 +11,7 @@ version: '3'
 networks:  
   default:  
     external:  
-      name: bl-network # create with docker network create bl-network  
+      name: bl-network   
   
 services:  
   solr:  
