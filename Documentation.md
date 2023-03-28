@@ -80,7 +80,7 @@ services:
 - Base is the open source app "blacklight", https://github.com/projectblacklight/blacklight. This basically is a user-friendly faceted search on a [SOLR index](#solr-index). Note we are still running on Blacklight version 6.
 
 - The basic mapping between the SOLR index and the Search interface can be found in:
-https://github.com/peer35/cosmin/blob/master/app/controllers/catalog_controller.rb
+[`controllers/catalog_controller.rb`](https://github.com/peer35/cosmin/blob/master/app/controllers/catalog_controller.rb)
 
 ### Back-end
 - Custom rails active records application for record management.
@@ -88,9 +88,9 @@ We have 2 types of records:
   - `record` the references to the systematic reviews and Cosmin categorizations.
   - `instrument` the names of outcome measurement instruments and urls to external databases.
 The 2 have a `has_and_belongs_to_many` relation defined in
-https://github.com/peer35/cosmin/blob/master/app/models/record.rb 
-and 
-https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
+[`models/record/rb`](https://github.com/peer35/cosmin/blob/master/app/models/record.rb)
+and
+[`models/instrument.rb`](https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb)
 
 - All records are stored in the postgres database. On create/update/delete of an instrument or record a job to update the SOLR index is queued. 
 - It's also possible to reindex all records from the database.
@@ -99,6 +99,7 @@ https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb
 ![](./cosmin_database_schema.png)
 
 #### Tables
+Definition in [`db/schema.rb`](https://github.com/peer35/cosmin/blob/master/db/schema.rb)
 
 ##### Record management
 - `records`
