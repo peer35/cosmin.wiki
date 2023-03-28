@@ -88,7 +88,7 @@ We have 2 types of records:
   - `record` the references to the systematic reviews and Cosmin categorizations.
   - `instrument` the names of outcome measurement instruments and urls to external databases.
 The 2 have a `has_and_belongs_to_many` relation defined in
-[`models/record/rb`](https://github.com/peer35/cosmin/blob/master/app/models/record.rb)
+[`models/record.rb`](https://github.com/peer35/cosmin/blob/master/app/models/record.rb)
 and
 [`models/instrument.rb`](https://github.com/peer35/cosmin/blob/master/app/models/instrument.rb)
 
